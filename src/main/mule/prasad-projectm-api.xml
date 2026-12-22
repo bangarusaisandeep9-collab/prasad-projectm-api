@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="a40ca142-7301-4676-8c00-c7fb7218fedd" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="prasad-projectm-apiFlow" doc:id="e3b3e145-0b08-456d-9173-4140710ec387" >
+		<http:listener doc:name="Listener" doc:id="9e527e78-9496-4722-acf2-62be5d8a20c3" config-ref="HTTP_Listener_config" path="/test"/>
+		<logger level="INFO" doc:name="Logger" doc:id="b5ddf4ac-d220-4712-a9be-3e3848ca5696" message="-------start-----"/>
+		<ee:transform doc:name="Transform Message" doc:id="f1158a85-0cbe-4400-b3f8-9427c46231c1">
+			<ee:message>
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message": "hello"
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="variableone" ><![CDATA[100]]></ee:set-variable>
+				<ee:set-variable variableName="variabletwo" ><![CDATA[200]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="Flow Reference" doc:id="cf8283bd-725b-4adc-9f30-11f58454940c" name="private-flow"/>
+		<http:request method="GET" doc:name="Request" doc:id="4891b4e0-055d-443b-ac47-221f60229dab" url="https://jsonplaceholder.typicode.com"/>
+		<set-variable value="pavan" doc:name="Set Variable" doc:id="d3e11430-5a93-47b9-805d-ad3997b223c7" variableName="payload"/>
+		<flow-ref doc:name="Flow Reference" doc:id="479a4d84-90de-4510-bc22-a9e9020b4d42" name="Sub_Flow"/>
+		<logger level="INFO" doc:name="Logger" doc:id="6762ff36-fe77-4f64-8aa5-092b4b66c46f" message="------end-----"/>
+	</flow>
+	<flow name="private-flow" doc:id="8e162088-421c-45df-ac8c-cb4edb439fe4" >
+		<logger level="INFO" doc:name="Logger" doc:id="9acf7a2e-17d7-4e6f-9a1b-07be1e2beb3c" message="-------p star-------"/>
+		<ee:transform doc:name="Transform Message" doc:id="d0b2f615-4e24-431f-b9d1-e747ff9fb135">
+			<ee:message>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="variablefour" ><![CDATA[400]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="66e079de-7890-4cf9-affc-8ca06bd3568a" message="----p end----"/>
+	</flow>
+	<sub-flow name="Sub_Flow" doc:id="0aa4a116-e86c-4891-b2fe-95880f12f757" >
+		<logger level="INFO" doc:name="Logger" doc:id="96b627ff-96cc-4b7a-8409-919c86222fb3" message="-----sub end----"/>
+	</sub-flow>
+</mule>
